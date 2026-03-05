@@ -85,8 +85,8 @@ const AVATAR_SVG = `
         fill="none" stroke-width="1.2"/>
 
   <!-- Scan line (animated) -->
-  <line class="scan-line" x1="62" y1="10" x2="138" y2="10"
-        stroke-width="1" opacity="0.6"/>
+  <rect class="scan-line" x="62" y="10" width="76" height="1"
+        opacity="0.6"/>
 </svg>`;
 
 const AVATAR_STYLE = `
@@ -94,6 +94,7 @@ const AVATAR_STYLE = `
   .avatar-shape  { stroke: var(--avatar-color, #00B4D8); transition: stroke 0.4s; }
   .avatar-ring   { stroke: var(--avatar-color, #00B4D8); transition: stroke 0.4s; }
   .avatar-eye-glow { fill: var(--avatar-color, #00B4D8); transition: fill 0.4s; }
+  .scan-line     { fill: var(--avatar-color, #00B4D8); }
 
   @keyframes ring-breathe {
     0%, 100% { r: 72; opacity: 0.2; }
@@ -120,9 +121,9 @@ const AVATAR_STYLE = `
   }
 
   @keyframes scan-drop {
-    0%   { y1: 10; y2: 10; opacity: 0.7; }
-    80%  { y1: 130; y2: 130; opacity: 0.3; }
-    100% { y1: 140; y2: 140; opacity: 0; }
+    0%   { transform: translateY(0px);   opacity: 0.7; }
+    80%  { transform: translateY(120px); opacity: 0.3; }
+    100% { transform: translateY(130px); opacity: 0; }
   }
 
   @keyframes eye-pulse {
@@ -154,6 +155,7 @@ const AVATAR_STYLE = `
 function initAvatar() {
   document.head.insertAdjacentHTML('beforeend', AVATAR_STYLE);
   const panel = document.getElementById('avatar-panel');
+  if (!panel) return;
   panel.insertAdjacentHTML('beforeend', AVATAR_SVG);
 }
 
