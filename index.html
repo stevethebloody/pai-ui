@@ -7,7 +7,57 @@
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <p style="color: #00B4D8; font-family: monospace; padding: 20px;">PAI UI server OK</p>
-  <script src="js/app.js"></script>
+<div id="app">
+
+  <!-- Status Bar -->
+  <header id="status-bar">
+    <span id="majel-name">◈ MAJEL</span>
+    <span id="majel-state">▸ CONNECTING...</span>
+    <span class="status-chip unknown" id="chip-pipeline">
+      <span class="dot"></span>PIPELINE
+    </span>
+    <span class="status-chip unknown" id="chip-gateway">
+      <span class="dot"></span>GATEWAY
+    </span>
+    <span class="status-chip unknown" id="chip-ollama">
+      <span class="dot"></span>OLLAMA
+    </span>
+    <span id="clock">--:--</span>
+  </header>
+
+  <!-- Main Area -->
+  <main id="main">
+    <div id="avatar-panel">
+      <!-- Avatar SVG injected by avatar.js -->
+    </div>
+    <div id="response-panel">
+      <div class="response-line" id="response-text">Majel online. Ready.</div>
+      <span id="cursor"></span>
+    </div>
+  </main>
+
+  <!-- Bottom Dock -->
+  <footer id="dock">
+    <button class="dock-btn" id="btn-shutdown">
+      <span class="btn-icon">⏻</span>
+      <span class="btn-label">SHUTDOWN</span>
+    </button>
+    <button class="dock-btn" id="btn-ptt">
+      <span class="btn-icon">◉</span>
+      <span class="btn-label">PUSH TO TALK</span>
+    </button>
+    <button class="dock-btn" id="btn-new-session">
+      <span class="btn-icon">↺</span>
+      <span class="btn-label">NEW SESSION</span>
+    </button>
+    <button class="dock-btn" id="btn-ha">
+      <span class="btn-icon">⌂</span>
+      <span class="btn-label">HA CTRL</span>
+    </button>
+  </footer>
+
+</div>
+<script src="js/avatar.js"></script>
+<script src="js/app.js"></script>
 </body>
 </html>
