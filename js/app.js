@@ -107,6 +107,7 @@ function clearResponse() {
 // ── PTT button ────────────────────────────────────────────────
 let mediaRecorder = null;
 let audioChunks   = [];
+let pttCancelled  = false;
 
 function initPTT() {
   const btn = document.getElementById('btn-ptt');
@@ -117,11 +118,19 @@ function initPTT() {
 
 async function onPTTPress() {
   if (appState !== 'idle') return;
+  pttCancelled = false;
   setMajelState('listening', 'listening');
   document.getElementById('btn-ptt').classList.add('listening');
 
   try {
     const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    if (pttCancelled) {
+      stream.getTracks().forEach(t => t.stop());
+      setMajelState('idle', 'ready');
+      document.getElementById('btn-ptt').classList.remove('listening');
+      return;
+    }
+    pttCancelled = false;
     audioChunks  = [];
     mediaRecorder = new MediaRecorder(stream);
     mediaRecorder.ondataavailable = e => audioChunks.push(e.data);
@@ -134,11 +143,13 @@ async function onPTTPress() {
 }
 
 async function onPTTRelease() {
+  pttCancelled = true;  // signal to in-flight press to abort
   if (!mediaRecorder || mediaRecorder.state === 'inactive') return;
   document.getElementById('btn-ptt').classList.remove('listening');
 
   mediaRecorder.stop();
   mediaRecorder.onstop = async () => {
+    mediaRecorder.stream.getTracks().forEach(t => t.stop());
     const blob = new Blob(audioChunks, { type: 'audio/webm' });
     setMajelState('processing', 'thinking...');
     await sendAudioToGateway(blob);
@@ -153,6 +164,7 @@ async function sendAudioToGateway(blob) {
     const res = await fetch(`${GATEWAY_URL}/voice`, {
       method: 'POST',
       body: formData,
+      signal: AbortSignal.timeout(15000),
     });
 
     if (!res.ok) throw new Error(`Gateway ${res.status}`);
@@ -162,7 +174,11 @@ async function sendAudioToGateway(blob) {
     const audio = new Audio(url);
 
     setMajelState('speaking', 'speaking');
-    audio.play();
+    audio.play().catch(err => {
+      console.error('[PAI] audio play failed:', err);
+      URL.revokeObjectURL(url);
+      setMajelState('idle', 'ready');
+    });
     audio.onended = () => {
       URL.revokeObjectURL(url);
       setMajelState('idle', 'ready');
