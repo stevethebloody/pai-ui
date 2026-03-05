@@ -1,6 +1,6 @@
 [Unit]
 Description=PAI Kiosk Display (cage + Chromium)
-After=pai-ui.service graphical.target
+After=pai-ui.service
 Requires=pai-ui.service
 
 [Service]
@@ -8,6 +8,8 @@ Type=simple
 User=majel
 Environment=XDG_RUNTIME_DIR=/run/user/1000
 Environment=WAYLAND_DISPLAY=wayland-1
+# One-time setup required on Pi: sudo loginctl enable-linger majel
+ExecStartPre=+/bin/bash -c 'mkdir -p /run/user/1000 && chown majel:majel /run/user/1000 && chmod 700 /run/user/1000'
 ExecStartPre=/bin/sleep 3
 ExecStart=/usr/bin/cage -- /usr/bin/chromium-browser \
   --kiosk \
@@ -22,4 +24,4 @@ Restart=always
 RestartSec=5
 
 [Install]
-WantedBy=graphical.target
+WantedBy=multi-user.target
