@@ -1,0 +1,25 @@
+[Unit]
+Description=PAI Kiosk Display (cage + Chromium)
+After=pai-ui.service graphical.target
+Requires=pai-ui.service
+
+[Service]
+Type=simple
+User=majel
+Environment=XDG_RUNTIME_DIR=/run/user/1000
+Environment=WAYLAND_DISPLAY=wayland-1
+ExecStartPre=/bin/sleep 3
+ExecStart=/usr/bin/cage -- /usr/bin/chromium-browser \
+  --kiosk \
+  --noerrdialogs \
+  --disable-infobars \
+  --disable-session-crashed-bubble \
+  --disable-restore-session-state \
+  --autoplay-policy=no-user-gesture-required \
+  --use-fake-ui-for-media-stream \
+  http://localhost:3000
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=graphical.target
