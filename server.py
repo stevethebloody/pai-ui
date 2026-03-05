@@ -21,7 +21,11 @@ class PAIHandler(http.server.SimpleHTTPRequestHandler):
             self.send_header("Access-Control-Allow-Origin", "*")
             self.end_headers()
             self.wfile.write(json.dumps({"status": "shutting down"}).encode())
-            subprocess.Popen(["sudo", "shutdown", "now"])
+            try:
+                subprocess.Popen(["sudo", "shutdown", "now"])
+            except Exception as e:
+                import sys
+                print(f"[PAI] shutdown failed: {e}", file=sys.stderr)
         else:
             self.send_response(404)
             self.end_headers()
@@ -33,11 +37,15 @@ class PAIHandler(http.server.SimpleHTTPRequestHandler):
         self.end_headers()
 
     def log_message(self, format, *args):
-        pass
+        # Only log errors (4xx, 5xx)
+        if args and len(args) >= 2:
+            code = str(args[1]) if len(args) > 1 else ''
+            if code and not code.startswith('2'):
+                import sys
+                print(f"[PAI] {format % args}", file=sys.stderr)
 
 
 if __name__ == "__main__":
-    os.chdir(SERVE_DIR)
-    with http.server.HTTPServer(("", PORT), PAIHandler) as httpd:
+    with http.server.HTTPServer(("127.0.0.1", PORT), PAIHandler) as httpd:
         print(f"PAI UI server running on port {PORT}")
         httpd.serve_forever()
